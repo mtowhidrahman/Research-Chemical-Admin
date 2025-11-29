@@ -1,0 +1,943 @@
+<div class="main-body-area">
+  <form #formElement="ngForm" (ngSubmit)="onSubmit()" [formGroup]="dataForm" class="area-border">
+    <div class="header-area">
+      <div class="container">
+        <div class="header-container">
+          <div class="instruction">
+            <mat-icon style="font-size: 25px">lightbulb</mat-icon> <!-- Using Material Icon for lightbulb -->
+            <div class="instruction-content-area">
+              <span class="instruction-title">Product Listing Instructions</span>
+              <span class="instruction-text">Only * mark field is required. Other fields you can add as needed.</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button [matMenuTriggerFor]="menu" [ngClass]="selectedOption === 'publish' ? 'publish-btn' : 'draft-btn'" color="primary"
+                    mat-button type="button">
+              {{ selectedOption | titlecase }}
+              <mat-icon>arrow_drop_down</mat-icon>
+            </button>
+
+            <button class="add-product-btn" color="accent" mat-button type="submit">
+              <mat-icon>check</mat-icon>
+              {{ this.id ? 'Update Product' : 'Add Product' }}
+            </button>
+          </div>
+
+          <mat-menu #menu="matMenu">
+            <button (click)="setOption('publish')" mat-menu-item>Publish</button>
+            <button (click)="setOption('draft')" mat-menu-item>Draft</button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="content-area">
+        <div class="content-area-left">
+          <div class="general-info-area main-area">
+            <!--            <h2 class="title">General Information</h2>-->
+            <!--            <mat-checkbox formControlName="autoSlug"  color="primary">Auto Slug</mat-checkbox>-->
+
+            <div class="header-row1"
+                 style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+              <h2 class="title" style="margin: 0;">General Information</h2>
+              <mat-checkbox color="primary" formControlName="autoSlug">Auto Slug</mat-checkbox>
+            </div>
+
+
+            <mat-form-field appearance="outline">
+              <mat-label>Product Name</mat-label>
+              <input formControlName="name" matInput required/>
+              <mat-error *ngIf="dataForm.get('name').hasError('required')">
+                This field is required.
+              </mat-error>
+              <mat-error *ngIf="dataForm.get('name').hasError('minlength')">
+                Your product title is too short. Please input at least 10 characters.
+              </mat-error>
+            </mat-form-field>
+
+            @if (!dataForm.value['autoSlug']) {
+              <mat-form-field appearance="outline">
+                <mat-label>Slug</mat-label>
+                <input formControlName="slug" matInput required (input)="onSlugChange()"/>
+                <mat-error *ngIf="dataForm.get('slug')?.hasError('required')">
+                  This field is required.
+                </mat-error>
+              </mat-form-field>
+            }
+
+
+
+
+            <div class="description-area">
+              <app-html-editor formControlName="description"></app-html-editor>
+            </div>
+          </div>
+
+          <div *ngIf="!dataForm.value['isVariation']" class="general-info-area main-area">
+
+            <div class="wholesale-area">
+              <h2 class="title">Price And Stock</h2>
+              <label>
+                <input formControlName="isWholesale" type="checkbox">
+                Is Wholesale
+              </label>
+            </div>
+
+
+            <div *ngIf="!dataForm.value['isWholesale']">
+              <div class="price-area padding-bottom">
+                <mat-form-field appearance="outline">
+                  <mat-label>Regular Price</mat-label>
+                  <input decimal="true" digitOnly formControlName="regularPrice" inputmode="decimal" matInput
+                         pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Sales Price</mat-label>
+                  <input decimal="true" digitOnly formControlName="salePrice" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                         type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                  <!--                <mat-hint >Discount Amount:500</mat-hint>-->
+                </mat-form-field>
+              </div>
+              <div class="stock-area">
+                <mat-form-field appearance="outline">
+                  <mat-label>Cost Price</mat-label>
+                  <input decimal="true" digitOnly formControlName="costPrice" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                         type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Stock Value</mat-label>
+                  <input decimal="true" digitOnly formControlName="quantity" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                         type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Sku</mat-label>
+                  <input formControlName="sku" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div *ngIf="dataForm.value['isWholesale']">
+              <div class="price-area padding-bottom">
+                <mat-form-field appearance="outline">
+                  <mat-label>Regular Price</mat-label>
+                  <input decimal="true" digitOnly formControlName="regularPrice" inputmode="decimal" matInput
+                         pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Sales Price</mat-label>
+                  <input decimal="true" digitOnly formControlName="salePrice" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                         type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                  <!--                <mat-hint >Discount Amount:500</mat-hint>-->
+                </mat-form-field>
+              </div>
+              <div class="stock-area">
+                <mat-form-field appearance="outline">
+                  <mat-label>Cost Price</mat-label>
+                  <input decimal="true" digitOnly formControlName="costPrice" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                         type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Stock Value</mat-label>
+                  <input decimal="true" digitOnly formControlName="quantity" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                         type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Wholesale price</mat-label>
+                  <input decimal="true" digitOnly formControlName="wholesalePrice" inputmode="decimal" matInput
+                         pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Minimum wholesale quantity</mat-label>
+                  <input decimal="true" digitOnly formControlName="minimumWholesaleQuantity" inputmode="decimal" matInput
+                         pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Maximum wholesale quantity</mat-label>
+                  <input decimal="true" digitOnly formControlName="maximumWholesaleQuantity" inputmode="decimal" matInput
+                         pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Sku</mat-label>
+                  <input formControlName="sku" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+          </div>
+
+
+          @if (productSetting?.productType === 'digitalProduct') {
+            <div class="general-info-area main-area">
+
+              <div class="wholesale-area">
+                <h2 class="title">Drive Link</h2>
+              </div>
+              <div class="specification" formArrayName="driveLinks">
+                <div class="price-area" *ngFor="
+                    let data of driveLinkDataArray?.controls;
+                    let i = index
+                  "
+                     [formGroupName]="i">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Title</mat-label>
+                    <input formControlName="name" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+
+                  <div class="specification-area">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Url</mat-label>
+                      <input formControlName="value" matInput/>
+                      <mat-error>This field is required.</mat-error>
+                    </mat-form-field>
+
+                    <mat-icon style="cursor: pointer; color: #ff2222" (click)="removeFormArrayField1('driveLinks', i)"
+                              *ngIf="i > 0">delete
+                    </mat-icon>
+                  </div>
+                </div>
+                <div class="button-area">
+                  <button mat-button class="add-btn" type="button" (click)="onAddNewLink()">Add New link.
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="general-info-area main-area">
+            <h2 class="title">Product Specification</h2>
+            <div class="price-area">
+              <div>
+                <mat-form-field appearance="outline" class="input-area">
+                  <mat-label>Brand</mat-label>
+                  <mat-select formControlName="brand">
+                    <mat-option
+                      *ngFor="let data of brands"
+                      [value]="data._id"
+                    >
+                      {{ data.name }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <div class="button-area">
+                  <button (click)="openBrandDialog($event)" class="add-btn" mat-button type="button">Add New Brand
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <mat-form-field appearance="outline">
+                  <mat-label>Model</mat-label>
+                  <input formControlName="model" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <h2 class="title">Others Specification</h2>
+            <div class="specification" formArrayName="specifications">
+              <div *ngFor="
+                    let data of specificationDataArray?.controls;
+                    let i = index
+                  " [formGroupName]="i"
+                   class="price-area">
+                <mat-form-field appearance="outline">
+                  <mat-label>Ex. Camera</mat-label>
+                  <input formControlName="name" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+
+                <div class="specification-area">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Ex. 48 Megapixels</mat-label>
+                    <input formControlName="value" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+
+                  <mat-icon (click)="removeFormArrayField1('specifications', i)" *ngIf="i > 0"
+                            style="cursor: pointer; color: #ff2222">delete
+                  </mat-icon>
+                  <!--                 <button-->
+                  <!--                   class="btn-form-field-remove"-->
+                  <!--                   type="button"-->
+                  <!--                   mat-mini-fab-->
+                  <!--                   color="warn"-->
+                  <!--                   (click)="removeFormArrayField('specifications', i)"-->
+                  <!--                 >-->
+                  <!--                   &lt;!&ndash;                    removeFormArrayField('variationOptions', i)&ndash;&gt;-->
+                  <!--                   <mat-icon>delete</mat-icon>-->
+                  <!--                 </button>-->
+                </div>
+              </div>
+              <div class="button-area">
+                <button (click)="onAddNewSpecifications()" class="add-btn" mat-button type="button">Add New Spec.
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="title" style="margin-top: 16px;">Additional Details</div>
+            <div class="description-area">
+              <mat-label>Features</mat-label>
+              <app-html-editor formControlName="features"></app-html-editor>
+            </div>
+            <div class="description-area">
+              <mat-label>Accessories</mat-label>
+              <app-html-editor formControlName="accessories"></app-html-editor>
+            </div>
+            <div class="description-area">
+              <mat-label>Test Procedure</mat-label>
+              <app-html-editor formControlName="testProcedure"></app-html-editor>
+            </div>
+            <div class="description-area">
+              <mat-label>Significant Use</mat-label>
+              <app-html-editor formControlName="signeficantUse"></app-html-editor>
+            </div>
+            <div class="description-area">
+              <mat-label>Downloads</mat-label>
+              <app-html-editor formControlName="downloads"></app-html-editor>
+            </div>
+          </div>
+
+          <div *ngIf="!dataForm.value['isVariation']" class="general-info-area main-area">
+            <p class="sub-title">For More Advance Multi Variant Product Manage For Example, Color, Size,etc. Based Price
+              and Stock Manage</p>
+            <button (click)="onToggleVariation(true)" class="add-btn" mat-button type="button">Enable Variation
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <ng-container *ngIf="dataForm.value['isVariation']">
+            <div class="general-info-area main-area">
+              <p class="sub-title">For Cancel Variation all variation data will be remove</p>
+              <button (click)="onToggleVariation(false)" class="cancel-btn" mat-button
+                      type="button">Cancel Variation
+                <mat-icon>close</mat-icon>
+              </button>
+
+              <h2 class="title">Variation 1</h2>
+              <div class="price-area">
+                <mat-form-field appearance="outline">
+                  <mat-label>Variation name Ex. Colour, Size,etc</mat-label>
+                  <input formControlName="variation" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+
+              <h2 class="title">Options</h2>
+              <div class="variation-option-area" formArrayName="variationOptions">
+                <div *ngFor="
+                      let data of variationOptionsDataArray?.controls;
+                      let i = index
+                    " class="variation-option">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Variation name Ex. Colour, Size,etc</mat-label>
+                    <input [formControlName]="i" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                  <button (click)="removeFormArrayField('variationOptions', i)" *ngIf="i !== variationOptionsDataArray.length - 1"
+                          [disabled]="i === 0"
+                          class="remove-btn"
+                          type="button">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+
+                </div>
+              </div>
+            </div>
+          </ng-container>
+          <div *ngIf="!isEnableVariation2" class="general-info-area main-area">
+            <p class="sub-title">For More Advance Multi Variant Product Manage For Example, Color, Size,etc. Based Price
+              and Stock Manage</p>
+            <button (click)="onToggleVariation2('add')" class="add-btn" mat-button type="button">Add Variation 2
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+
+          <ng-container *ngIf="isEnableVariation2">
+            <div class="general-info-area main-area">
+              <p class="sub-title">For Cancel Variation all variation data will be remove</p>
+              <button (click)="onToggleVariation2('remove')" class="cancel-btn" mat-button
+                      type="button">Cancel Variation
+                <mat-icon>close</mat-icon>
+              </button>
+
+              <h2 class="title">Variation 2</h2>
+              <div class="price-area">
+                <mat-form-field appearance="outline">
+                  <mat-label>Variation name Ex. Colour, Size,etc</mat-label>
+                  <input formControlName="variation2" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+
+              <h2 class="title">Options</h2>
+              <div class="variation-option-area" formArrayName="variation2Options">
+                <div *ngFor="
+                        let data of variation2OptionsDataArray?.controls;
+                        let i = index
+                      " class="variation-option">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Variation name Ex. Colour, Size,etc</mat-label>
+                    <input [formControlName]="i" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                  <button
+                    (click)="removeFormArrayField('variation2Options', i)"
+                    *ngIf="i !== variation2OptionsDataArray.length - 1"
+                    [disabled]="i === 0"
+                    class="remove-btn"
+                    type="button"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+
+          <div *ngIf="dataForm.value['isVariation']" class="general-info-area main-area">
+            <h2 class="title">Price And Stock</h2>
+            <div class="variation-price-area">
+              <mat-form-field appearance="outline">
+                <mat-label>Regular Price</mat-label>
+                <input decimal="true" digitOnly formControlName="variationRegularPrice" inputmode="decimal"
+                       matInput pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                <mat-error>This field is required.</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Sales Price</mat-label>
+                <input decimal="true" digitOnly formControlName="variationPrice" inputmode="decimal" matInput
+                       pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                <mat-error>This field is required.</mat-error>
+                <!--                <mat-hint>Discount Amount:500</mat-hint>-->
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Cost Price</mat-label>
+                <input decimal="true" digitOnly formControlName="variationCostPrice" inputmode="decimal" matInput
+                       pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                <mat-error>This field is required.</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Stock Value</mat-label>
+                <input decimal="true" digitOnly formControlName="variationQuantity" inputmode="decimal" matInput
+                       pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                <mat-error>This field is required.</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Sku</mat-label>
+                <input formControlName="variationSku" matInput/>
+                <mat-error>This field is required.</mat-error>
+              </mat-form-field>
+              <button (click)="applyToAll()" [class.disabled]="!dataForm.value.variationSku && !dataForm.value.variationQuantity  && !dataForm.value.variationPrice && !dataForm.value.regularVariationPrice" class="add-btn" mat-button
+                      type="button">
+                Apply To All
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+
+
+            <div class="variation-list-area">
+              <div formArrayName="variationList">
+                <div *ngFor="
+                    let data of variationListDataArray?.controls;
+                    let i = index
+                  " [formGroupName]="i"
+                     class="single-field-area">
+                  <div class="variation-area-main">
+                    <div class="variation-image">
+                      <div
+                        *ngIf="dataForm.value.variationList[i].image"
+                        class="flex-icon-img"
+                      >
+                        <!-- View Image Button -->
+                        <div class="icon-area">
+                          <mat-icon (click)="openPopup(i)" class="view">visibility</mat-icon>
+                          <mat-icon (click)="removeImage(i)" class="delete">delete</mat-icon>
+                        </div>
+
+                        <div class="icon-img" type="button">
+                          <img
+                            [src]="
+                              dataForm.value.variationList[i].image
+                                ? dataForm.value.variationList[i].image
+                                : ''
+                            "
+                            alt=""
+                            class="icon-img"
+                          />
+                        </div>
+                      </div>
+                      <button
+                        (click)="onPickImage(i)"
+                        *ngIf="!dataForm.value.variationList[i].image"
+                        class="image-btn"
+                        type="button"
+                      >
+                        <mat-icon>add_a_photo</mat-icon>
+                        <span>Upload Image</span>
+                      </button>
+                    </div>
+                    <div class="right-section">
+                      <div class="left-content">
+                        <mat-form-field
+                          appearance="outline"
+                        >
+                          <mat-label>Name</mat-label>
+                          <input
+                            [placeholder]="'Enter name'"
+                            formControlName="name"
+                            matInput
+                            readonly
+                            type="text"
+                          />
+                        </mat-form-field>
+                        <mat-form-field
+                          appearance="outline"
+                        >
+                          <mat-label>Sku</mat-label>
+                          <input
+                            [placeholder]="'Enter sku'"
+                            formControlName="sku"
+                            matInput
+                            type="text"
+                          />
+                        </mat-form-field>
+                        <mat-form-field
+                          appearance="outline"
+                        >
+                          <mat-label>Quantity</mat-label>
+                          <input
+                            [placeholder]="'Enter quantity'"
+                            formControlName="quantity"
+                            matInput
+                            type="number"
+                          />
+                        </mat-form-field>
+                      </div>
+
+                      <div class="right-content">
+                        <mat-form-field appearance="outline">
+                          <mat-label>Cost Price</mat-label>
+                          <input decimal="true" digitOnly formControlName="costPrice" inputmode="decimal" matInput
+                                 pattern="^\d+(\.\d{1,2})?$" type="number"/>
+                          <mat-error>This field is required.</mat-error>
+                        </mat-form-field>
+                        <mat-form-field
+                          appearance="outline"
+                        >
+                          <mat-label>Regular Price</mat-label>
+                          <input
+                            [placeholder]="'Enter price'"
+                            formControlName="regularPrice"
+                            matInput
+                            type="number"
+                          />
+                        </mat-form-field>
+                        <mat-form-field
+                          appearance="outline"
+                        >
+                          <mat-label>Sales Price</mat-label>
+                          <input
+                            [placeholder]="'Enter price'"
+                            formControlName="salePrice"
+                            matInput
+                            type="number"
+                          />
+                        </mat-form-field>
+
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="general-info-area main-area">
+            <h2 class="title">Seo Information</h2>
+            <mat-form-field appearance="outline">
+              <mat-label>Seo Title</mat-label>
+              <input formControlName="seoTitle" matInput/>
+            </mat-form-field>
+
+            <div class="description-area">
+              <mat-form-field appearance="outline">
+                <mat-label>Seo Description</mat-label>
+                <textarea formControlName="seoDescription" matInput placeholder="Enter description"></textarea>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Keyword</mat-label>
+              <textarea formControlName="seoKeyword" matInput
+                        placeholder="e.g., organic honey, raw honey, pure honey"></textarea>
+              <mat-error>This field is required</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+
+        <div class="content-area-right">
+          <div class="container-right-main">
+            <div class="main-content-area">
+              <div class="gallery-picker gallery-picker-product main-area">
+                <app-gallery-image-picker
+                  (onPicked)="onPickedImage($event)"
+                  [images]="pickedImages"
+                  [maxImages]="5"
+                  [type]="'multiple'"
+                  infoText="The 1st image for desktop (700px * 700px)  and the 2nd image for mobile image (1200px * any)">
+                </app-gallery-image-picker>
+              </div>
+
+              <div class="gallery-picker gallery-picker-brand main-area">
+                <app-gallery-image-picker
+                  (onPicked)="onPickedBrandImage($event)"
+                  [images]="dataForm?.value?.brandImage ? [dataForm?.value?.brandImage] : []"
+                  [maxImages]="1"
+                  [type]="'single'"
+                  infoText="Brand image (single)">
+                </app-gallery-image-picker>
+              </div>
+
+              <div class="gallery-picker gallery-picker-barcode main-area">
+                <app-gallery-image-picker
+                  (onPicked)="onPickedBarCode($event)"
+                  [images]="dataForm?.value?.barCode ? [dataForm?.value?.barCode] : []"
+                  [maxImages]="1"
+                  [type]="'single'"
+                  infoText="Barcode image (single)">
+                </app-gallery-image-picker>
+              </div>
+
+              @if (facebookCatalog?.isEnableFacebookCatalog) {
+                <div class="general-info-area main-area">
+                  <mat-checkbox formControlName="isFacebookCatalog" color="primary">Add This Product in Facebook
+                    Catalog
+                  </mat-checkbox>
+                </div>
+              }
+
+              @if (productSetting?.isEnablePhoneModel) {
+                <div class="general-info-area main-area">
+                  <mat-checkbox formControlName="isEnablePhoneModel" color="primary">
+                    Enable Model Input for this product
+                  </mat-checkbox>
+                </div>
+              }
+
+              @if (affiliateSetting?.affiliate?.isAffiliate) {
+                <div class="general-info-area main-area">
+                  <mat-checkbox formControlName="isAffiliateProduct" color="primary">Add This Product to Affiliate
+                  </mat-checkbox>
+                </div>
+              }
+
+              @if (dataForm.get('isAffiliateProduct')?.value) {
+                <div class="general-info-area main-area">
+                  <h2 class="title">Affiliate Product Info</h2>
+                  <mat-form-field class="mb-2" appearance="outline">
+                    <mat-label>Affiliate Product Description</mat-label>
+                    <input required formControlName="affiliateDescription" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field class="mb-2" appearance="outline">
+                    <mat-label>Affiliate Product Url</mat-label>
+                    <input required formControlName="affiliateUrl" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field class="mb-2" appearance="outline">
+                    <mat-label>Affiliate Product Price</mat-label>
+                    <input required formControlName="affiliatePrice" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                </div>
+
+              }
+
+
+              <div class="general-info-area main-area">
+                <h2 class="title">Catalog</h2>
+                <mat-form-field appearance="outline" class="input-area">
+                  <mat-label>Select Category</mat-label>
+                  <mat-select (selectionChange)="onCategorySelect($event)" formControlName="category">
+                    <mat-option
+                      *ngFor="let data of categories"
+                      [value]="data._id"
+                    >
+                      {{ data.name }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <div class="button-area">
+                  <button (click)="openCategoryDialog($event)" class="add-btn" mat-button type="button">Add New Category
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </div>
+
+                <div *ngIf="subCategories?.length" class="category-content-area">
+                  <mat-form-field appearance="outline" class="input-area">
+                    <mat-label>Select SubCategory</mat-label>
+                    <mat-select (selectionChange)="onSubCategorySelect($event)" formControlName="subCategory">
+                      <mat-option
+                        *ngFor="let data of subCategories"
+                        [value]="data._id"
+                      >
+                        {{ data.name }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                  <div class="button-area">
+                    <button (click)="openSubCategoryDialog($event)" class="add-btn" mat-button type="button">Add New
+                      SubCategory
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <div *ngIf="childCategories?.length" class="category-content-area">
+                  <mat-form-field appearance="outline" class="input-area">
+                    <mat-label>Select ChildCategory</mat-label>
+                    <mat-select formControlName="childCategory">
+                      <mat-option
+                        *ngFor="let data of childCategories"
+                        [value]="data._id"
+                      >
+                        {{ data.name }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                  <div class="button-area">
+                    <button (click)="openChildCategoryDialog($event)" class="add-btn" mat-button type="button">Add New
+                      ChildCategory
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <div *ngIf="shopInformation?.domain === 'amsafeskin.com'" class="category-content-area">
+                  <mat-form-field appearance="outline" class="input-area">
+                    <mat-label>Select Skin Type</mat-label>
+                    <mat-select formControlName="skinType">
+                      <mat-option
+                        *ngFor="let data of skinTypes"
+                        [value]="data._id"
+                      >
+                        {{ data.name }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                  <div class="button-area">
+                    <button (click)="openSkinTypeDialog($event)" class="add-btn" mat-button type="button">Add New
+                      Skin Type
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <div *ngIf="shopInformation?.domain === 'amsafeskin.com'" class="category-content-area">
+                  <mat-form-field appearance="outline" class="input-area">
+                    <mat-label>Select Skin Concern</mat-label>
+                    <mat-select formControlName="skinConcern">
+                      <mat-option
+                        *ngFor="let data of skinConcerns"
+                        [value]="data._id"
+                      >
+                        {{ data.name }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                  <div class="button-area">
+                    <button (click)="openSkinConcernDialog($event)" class="add-btn" mat-button type="button">Add New
+                      Skin Concern
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="general-info-area main-area">
+                <h2 class="title">Courier & Warranty</h2>
+                <div class="courier-area">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Package Weight</mat-label>
+                    <input decimal="true" digitOnly formControlName="weight" inputmode="decimal" matInput pattern="^\d+(\.\d{1,2})?$"
+                           type="number"/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="input-area">
+                    <mat-label>Unit</mat-label>
+                    <mat-select formControlName="unit">
+                      <mat-option value="Ml">Ml</mat-option>
+                      <mat-option value="Gram">Gram</mat-option>
+                      <mat-option value="Kg">Kg</mat-option>
+                    </mat-select>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Warranty Information and Policy</mat-label>
+                  <input formControlName="warranty" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Courier Name</mat-label>
+                  <input formControlName="courier" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Courier Information</mat-label>
+                  <input formControlName="courierInfo" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="general-info-area main-area">
+                <h2 class="title">Tag & Deep Search</h2>
+                <mat-form-field appearance="outline" class="input-area">
+                  <mat-label>Select Tag</mat-label>
+                  <mat-select formControlName="tags" multiple>
+                    <mat-option
+                      *ngFor="let data of tags"
+                      [value]="data._id"
+                    >
+                      {{ data.name }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Deep Search. Ex. New Mobile, popular Mobile, etc.</mat-label>
+                  <input formControlName="keyWord" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+              </div>
+
+              @if (productSetting?.isEnableDeliveryCharge) {
+                <div class="general-info-area main-area">
+                  <h2 class="title">Delivery Charge Inside City</h2>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Ex-100</mat-label>
+                    <input formControlName="insideCity" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="general-info-area main-area">
+                  <h2 class="title">Delivery Charge Outside City</h2>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Ex-100</mat-label>
+                    <input formControlName="outsideCity" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                </div>
+              }
+
+              @if (productSetting?.isEnableAdvancePayment) {
+                <div class="general-info-area main-area">
+                  <h2 class="title">Advance Payment</h2>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Ex-100</mat-label>
+                    <input formControlName="advancePayment" matInput/>
+                    <mat-error>This field is required.</mat-error>
+                  </mat-form-field>
+                </div>
+              }
+
+              <div class="general-info-area main-area">
+                <h2 class="title">Display & Styling</h2>
+                <mat-form-field appearance="outline">
+                  <mat-label>Priority Ex-100</mat-label>
+                  <input formControlName="priority" matInput/>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Background Color</mat-label>
+                  <input formControlName="backgroundColor" matInput placeholder="#FFFFFF or rgb(255,255,255)"/>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Text Color</mat-label>
+                  <input formControlName="textColor" matInput placeholder="#000000 or rgb(0,0,0)"/>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="input-area">
+                  <mat-label>Select Cat No</mat-label>
+                  <mat-select formControlName="rmr">
+                    <mat-option
+                      *ngFor="let data of rmrs"
+                      [value]="data._id"
+                    >
+                      {{ data.name }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>This field is required.</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>HS Code</mat-label>
+                  <input formControlName="hsCode" matInput/>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Youtube Video Link</mat-label>
+                  <input formControlName="videoUrl" matInput/>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+
+<!--&lt;!&ndash; Galley View &ndash;&gt;-->
+<!--@if (isGalleryOpen) {-->
+<!--  <app-gallery-image-viewer-->
+<!--    [images]="galleryImages"-->
+<!--    [startIndex]="selectedImageIndex"-->
+<!--    (closeEvent)="closeGallery()">-->
+<!--  </app-gallery-image-viewer>-->
+<!--}-->
+<!-- END Galley View -->
+<!-- Popup Modal -->
+<div (click)="closePopup()" *ngIf="isPopupVisible" class="popup-overlay">
+  <div (click)="$event.stopPropagation()" class="popup-content">
+    <span (click)="closePopup()" class="close-popup">&times;</span>
+    <img [src]="popupImageUrl" alt="Image View"/>
+  </div>
+</div>

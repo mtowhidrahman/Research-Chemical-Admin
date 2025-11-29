@@ -1,0 +1,21 @@
+@import "exports/all-orders";
+
+
+td{
+  height: 61px!important;
+}
+
+.copy-area{
+  display: flex;
+  justify-content: center;
+  height: 18px;
+  .material-icons {
+    font-size: 14px !important;
+  }
+}
+
+.download-box {
+  display: flex;
+  gap: 5px;
+  cursor: pointer;
+}
